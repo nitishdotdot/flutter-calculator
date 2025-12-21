@@ -60,16 +60,6 @@ class _MyHomePageState extends State<MyHomePage> {
                 );
               },
             ),
-            ListTile(
-              title: Text('Google Map'),
-              trailing: Icon(Icons.arrow_forward),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => GoogleMap()),
-                );
-              },
-            ),
           ],
         ),
       ),
