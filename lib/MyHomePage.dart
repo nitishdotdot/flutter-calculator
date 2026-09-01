@@ -1,9 +1,7 @@
-import 'package:calculator/esewa.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'main.dart';
-import 'google_map.dart';
 import 'package:math_expressions/math_expressions.dart';
 
 class MyHomePage extends StatefulWidget {
@@ -49,16 +47,6 @@ class _MyHomePageState extends State<MyHomePage> {
                 'Calculator App',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
               ),
-            ),
-            ListTile(
-              title: Text('eSewa'),
-              trailing: Icon(Icons.arrow_forward),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => Esewa()),
-                );
-              },
             ),
           ],
         ),

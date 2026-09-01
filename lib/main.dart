@@ -1,11 +1,12 @@
+import 'package:calculator/glass-card.dart';
 import 'package:flutter/material.dart';
 import 'MyHomePage.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:async';
+import 'dart:ui';
 import 'sign_up.dart';
 
 void main() async {
@@ -57,7 +58,9 @@ class SignInWithGoogleImplementation {
           MaterialPageRoute(builder: (context) => MyHomePage()),
         );
       }
-    } catch (e) {}
+    } catch (e) {
+      print(e);
+    }
   }
 }
 
@@ -108,110 +111,136 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController userEmail = TextEditingController();
   final TextEditingController userPassword = TextEditingController();
+  bool isnotvisible = true;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 172, 153, 124),
       appBar: AppBar(
-        backgroundColor: const Color.fromARGB(255, 224, 175, 30),
         title: const Text('Calculator App'),
         centerTitle: true,
+        backgroundColor: Colors.green,
       ),
-      body: Padding(
-        padding: EdgeInsetsGeometry.all(10),
-        child: Center(
-          child: SizedBox(
-            height: 400,
-            width: 300,
-            child: Card(
-              color: const Color.fromARGB(162, 230, 207, 137),
-              elevation: 10,
+      body: SingleChildScrollView(
+        physics: AlwaysScrollableScrollPhysics(),
+        child: Container(
+          height:
+              MediaQuery.of(context).size.height -
+              MediaQuery.of(context).padding.top -
+              kToolbarHeight,
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage('assets/images/background.png'),
+              fit: BoxFit.fill,
+            ),
+          ),
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(10, 0, 10, 0),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(height: 50),
-                  SizedBox(
-                    child: Text(
-                      'LOGIN',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 30,
-                        color: Colors.blue,
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 250,
-                    child: TextField(
-                      decoration: InputDecoration(
-                        labelText: 'email',
-                        suffixIcon: Icon(Icons.email),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      controller: userEmail,
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                  SizedBox(
-                    width: 250,
-                    child: TextField(
-                      obscureText: true,
-                      decoration: InputDecoration(
-                        labelText: 'password',
-                        suffixIcon: Icon(Icons.password),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      controller: userPassword,
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                  SizedBox(
-                    width: 150,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: () {
-                        validateFirebaseUser(userEmail, userPassword, context);
-                      },
-                      child: Text('sign in', style: TextStyle()),
-                    ),
-                  ),
-                  SizedBox(child: Text('----------OR--------- ')),
-                  SizedBox(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        SignInWithGoogleImplementation().signInWithGoogle(
-                          context,
-                        );
-                      },
-                      child: Image.asset(
-                        'assets/images/google_logo.png',
-                        width: 20,
-                        height: 20,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => SignUp()),
-                      );
-                    },
-                    child: RichText(
-                      text: TextSpan(
-                        text: 'Don\'t have an account?',
-                        style: TextStyle(color: Colors.black),
+                  GlassCard(
+                    child: Padding(
+                      padding: EdgeInsetsGeometry.all(20),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          TextSpan(
-                            text: ' Sign Up',
-                            style: TextStyle(color: Colors.blue),
+                          Text(
+                            'LOGIN',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 30,
+                              color: Colors.blue,
+                            ),
+                          ),
+                          TextField(
+                            decoration: InputDecoration(
+                              labelText: 'email',
+                              prefixIcon: Icon(Icons.person),
+
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            controller: userEmail,
+                          ),
+
+                          SizedBox(height: 10),
+                          TextField(
+                            obscureText: isnotvisible,
+                            decoration: InputDecoration(
+                              labelText: 'password',
+                              prefixIcon: Icon(Icons.lock),
+                              suffixIcon: IconButton(
+                                onPressed: () {
+                                  setState(() {
+                                    isnotvisible = !isnotvisible;
+                                  });
+                                },
+                                icon: Icon(
+                                  isnotvisible
+                                      ? Icons.visibility_off
+                                      : Icons.visibility,
+                                ),
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            controller: userPassword,
+                          ),
+
+                          SizedBox(height: 10),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blue,
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: () {
+                              validateFirebaseUser(
+                                userEmail,
+                                userPassword,
+                                context,
+                              );
+                            },
+                            child: Text('sign in', style: TextStyle()),
+                          ),
+
+                          Divider(thickness: 2),
+                          ElevatedButton(
+                            onPressed: () {
+                              SignInWithGoogleImplementation().signInWithGoogle(
+                                context,
+                              );
+                            },
+                            child: Image.asset(
+                              'assets/images/google_logo.png',
+                              width: 20,
+                              height: 20,
+                            ),
+                          ),
+                          SizedBox(height: 10),
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => SignUp(),
+                                ),
+                              );
+                            },
+                            child: RichText(
+                              text: TextSpan(
+                                text: 'Don\'t have an account?',
+                                style: TextStyle(color: Colors.black),
+                                children: [
+                                  TextSpan(
+                                    text: ' Sign Up',
+                                    style: TextStyle(color: Colors.blue),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ],
                       ),

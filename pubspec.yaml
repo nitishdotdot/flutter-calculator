@@ -19,7 +19,6 @@ dependencies:
   cloud_firestore: ^6.1.0
   firebase_core: ^4.2.1
   async: ^2.13.0
-  esewa_flutter: ^3.0.1
   flutter_inappwebview: ^6.1.5
   crypto: ^3.0.7
   google_maps_flutter: ^2.14.0
@@ -39,7 +38,7 @@ flutter:
   assets:
     - assets/images/not-found.jpg
     - assets/images/google_logo.png
-    - assets/images/eSewa.png
+    - assets/images/background.png
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
