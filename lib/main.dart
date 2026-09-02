@@ -122,7 +122,8 @@ class _LoginPageState extends State<LoginPage> {
                               foregroundColor: Colors.white,
                             ),
                             onPressed: () async {
-                              final user = await validateFirebaseUser(
+                              final x = Auth();
+                              final user = await x.validateFirebaseUser(
                                 userEmail,
                                 userPassword,
                               );
@@ -150,7 +151,7 @@ class _LoginPageState extends State<LoginPage> {
                           Divider(thickness: 2),
                           ElevatedButton(
                             onPressed: () async {
-                              final x = SignInWithGoogleImplementation();
+                              final x = Auth();
                               final user = await x.signInWithGoogle(context);
                               if (!context.mounted) {
                                 return;

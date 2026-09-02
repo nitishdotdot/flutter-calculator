@@ -1,11 +1,9 @@
 import 'package:calculator/glass-button.dart';
 import 'package:calculator/glass-card.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'main.dart';
 import 'package:math_expressions/math_expressions.dart';
 import 'package:calculator/auth.dart';
-import 'package:calculator/glass-button.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key});
@@ -16,16 +14,15 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   String operation = '';
-  final name = FirebaseAuth.instance.currentUser!.displayName;
-  final email = FirebaseAuth.instance.currentUser!.email;
-
   Widget build(BuildContext context) {
-    final auth = SignInWithGoogleImplementation();
-    final user = auth.user!;
+    final auth = Auth();
+    final String? name = auth.name;
+    final String? picUrl = auth.picUrl;
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 237, 172, 228),
       appBar: AppBar(
-        backgroundColor: Colors.green,
+        backgroundColor: Colors.white.withAlpha(30),
+        shadowColor: Colors.black.withAlpha(30),
         title: Text('calculator'),
         centerTitle: true,
         actions: [
@@ -46,7 +43,7 @@ class _MyHomePageState extends State<MyHomePage> {
                             color: Colors.red,
                             child: GestureDetector(
                               onTap: () async {
-                                final x = SignInWithGoogleImplementation();
+                                final x = Auth();
                                 await x.signOut();
                                 if (!context.mounted) {
                                   return;
@@ -107,8 +104,10 @@ class _MyHomePageState extends State<MyHomePage> {
                   GlassCard(
                     child: Column(
                       children: [
-                        Image.network(user.photoURL.toString()),
-                        Text(user.displayName.toString()),
+                        (picUrl == null)
+                            ? Image.asset('assets/images/guest.png')
+                            : Image.network(picUrl.toString()),
+                        (name != null) ? Text(name.toString()) : Text('Guest'),
                       ],
                     ),
                   ),
