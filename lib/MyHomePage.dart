@@ -1,8 +1,10 @@
+import 'package:calculator/glass-card.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'main.dart';
 import 'package:math_expressions/math_expressions.dart';
+import 'package:calculator/auth.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key});
@@ -13,7 +15,8 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   String operation = '';
-  final user = FirebaseAuth.instance.currentUser;
+  final name = FirebaseAuth.instance.currentUser!.displayName;
+  final email = FirebaseAuth.instance.currentUser!.email;
   final GoogleSignIn googleSignIn = GoogleSignIn();
   @override
   Widget build(BuildContext context) {
@@ -27,11 +30,40 @@ class _MyHomePageState extends State<MyHomePage> {
           IconButton(
             color: const Color.fromARGB(255, 148, 11, 2),
             onPressed: () {
-              googleSignIn.signOut();
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (context) => LoginPage()),
-                (Route) => false,
+              showDialog(
+                context: context,
+                builder: (_) {
+                  return Center(
+                    child: GlassCard(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text('Are You Sure?'),
+                          GlassCard(
+                            color: Colors.red,
+                            child: GestureDetector(
+                              onTap: () async {
+                                final x = SignInWithGoogleImplementation();
+                                await x.signOut();
+                                if (!context.mounted) {
+                                  return;
+                                }
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => LoginPage(),
+                                  ),
+                                );
+                              },
+                              child: Text('OK'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               );
             },
             icon: Icon(Icons.logout),
@@ -59,7 +91,7 @@ class _MyHomePageState extends State<MyHomePage> {
               child: Align(
                 alignment: AlignmentGeometry.center,
                 child: Text(
-                  'Hi 👋 ${user?.displayName ?? 'guest'}  ',
+                  name.toString(),
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
@@ -411,7 +443,7 @@ class _MyHomePageState extends State<MyHomePage> {
             ),
             SizedBox(
               child: Text(
-                user?.email ?? "no-email-found",
+                email.toString(),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),

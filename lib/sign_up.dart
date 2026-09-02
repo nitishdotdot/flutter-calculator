@@ -53,6 +53,15 @@ class _SignupState extends State<SignUp> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      Text(
+                        'SIGN UP',
+                        style: TextStyle(
+                          fontSize: 30,
+                          color: Colors.blue,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(height: 10),
                       TextField(
                         controller: userEmail,
                         decoration: InputDecoration(
@@ -88,6 +97,10 @@ class _SignupState extends State<SignUp> {
                         controller: userPassword,
                       ),
                       ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white,
+                        ),
                         onPressed: () {
                           createFirebaseUser(userEmail, userPassword, context);
                         },

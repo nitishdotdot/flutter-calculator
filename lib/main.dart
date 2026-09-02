@@ -118,7 +118,7 @@ class _LoginPageState extends State<LoginPage> {
                           SizedBox(height: 10),
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.blue,
+                              backgroundColor: Colors.green,
                               foregroundColor: Colors.white,
                             ),
                             onPressed: () async {
@@ -149,10 +149,28 @@ class _LoginPageState extends State<LoginPage> {
 
                           Divider(thickness: 2),
                           ElevatedButton(
-                            onPressed: () {
-                              SignInWithGoogleImplementation().signInWithGoogle(
-                                context,
-                              );
+                            onPressed: () async {
+                              final x = SignInWithGoogleImplementation();
+                              final user = await x.signInWithGoogle(context);
+                              if (!context.mounted) {
+                                return;
+                              }
+                              if (user != null) {
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => MyHomePage(),
+                                  ),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'could nott signin ,some error occured',
+                                    ),
+                                  ),
+                                );
+                              }
                             },
                             child: Image.asset(
                               'assets/images/google_logo.png',
@@ -170,6 +188,7 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                               );
                             },
+
                             child: RichText(
                               text: TextSpan(
                                 text: 'Don\'t have an account?',

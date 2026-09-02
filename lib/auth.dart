@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'MyHomePage.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -26,9 +27,17 @@ Future<User?> validateFirebaseUser(
 }
 
 class SignInWithGoogleImplementation {
-  final GoogleSignIn googleSignIn = GoogleSignIn();
+  SignInWithGoogleImplementation._();
+  static final SignInWithGoogleImplementation x =
+      SignInWithGoogleImplementation._();
+  factory SignInWithGoogleImplementation() {
+    return x;
+  }
 
-  Future<void> signInWithGoogle(BuildContext context) async {
+  final GoogleSignIn googleSignIn = GoogleSignIn();
+  User? user;
+
+  Future<User?> signInWithGoogle(BuildContext context) async {
     try {
       final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
       final GoogleSignInAuthentication googleAuth =
@@ -40,15 +49,20 @@ class SignInWithGoogleImplementation {
         idToken: idToken,
         accessToken: accessToken,
       );
-      final UserCredential usercredential = await FirebaseAuth.instance
+      UserCredential? userCredential = await FirebaseAuth.instance
           .signInWithCredential(credential);
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => MyHomePage()),
-      );
+      user = userCredential.user;
+      if (user != null) {
+        return user;
+      } else {
+        return null;
+      }
     } catch (e) {
-      print(e);
+      return null;
     }
+  }
+
+  Future signOut() async {
+    await googleSignIn.signOut();
   }
 }
