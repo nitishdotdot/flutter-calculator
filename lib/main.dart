@@ -3,11 +3,8 @@ import 'package:flutter/material.dart';
 import 'MyHomePage.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-import 'dart:async';
-import 'dart:ui';
 import 'sign_up.dart';
+import 'package:calculator/auth.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +15,6 @@ void main() async {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -26,77 +22,6 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
       home: const LoginPage(),
-    );
-  }
-}
-
-class SignInWithGoogleImplementation {
-  final GoogleSignIn googleSignIn = GoogleSignIn();
-
-  Future<void> signInWithGoogle(BuildContext context) async {
-    try {
-      final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
-
-      if (googleUser == null) {
-        print("Sign in aborted by user");
-        return;
-      } else {
-        final GoogleSignInAuthentication googleAuth =
-            await googleUser.authentication;
-        final idToken = googleAuth.idToken;
-        final accessToken = googleAuth.accessToken;
-        final OAuthCredential credential = GoogleAuthProvider.credential(
-          idToken: idToken,
-          accessToken: accessToken,
-        );
-        final UserCredential usercredential = await FirebaseAuth.instance
-            .signInWithCredential(credential);
-        final User? user = usercredential.user;
-
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => MyHomePage()),
-        );
-      }
-    } catch (e) {
-      print(e);
-    }
-  }
-}
-
-Future<void> validateFirebaseUser(
-  TextEditingController userEmail,
-  TextEditingController userPassword,
-  BuildContext context,
-) async {
-  try {
-    final UserCredential userCredential = await FirebaseAuth.instance
-        .signInWithEmailAndPassword(
-          email: userEmail.text.trim(),
-          password: userPassword.text.trim(),
-        );
-    User? user = userCredential.user;
-    if (user != null) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => MyHomePage()),
-      );
-    }
-  } catch (e) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Error'),
-        content: Text('Wrong email or password'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            child: Text('ok'),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -196,12 +121,28 @@ class _LoginPageState extends State<LoginPage> {
                               backgroundColor: Colors.blue,
                               foregroundColor: Colors.white,
                             ),
-                            onPressed: () {
-                              validateFirebaseUser(
+                            onPressed: () async {
+                              final user = await validateFirebaseUser(
                                 userEmail,
                                 userPassword,
-                                context,
                               );
+                              if (!context.mounted) {
+                                return;
+                              }
+                              if (user != null) {
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => MyHomePage(),
+                                  ),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('wrong email or password'),
+                                  ),
+                                );
+                              }
                             },
                             child: Text('sign in', style: TextStyle()),
                           ),
