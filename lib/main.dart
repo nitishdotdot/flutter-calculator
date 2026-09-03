@@ -43,7 +43,7 @@ class _LoginPageState extends State<LoginPage> {
       appBar: AppBar(
         title: const Text('Calculator App'),
         centerTitle: true,
-        backgroundColor: Colors.green,
+        backgroundColor: const Color.fromARGB(255, 237, 172, 228),
       ),
       body: SingleChildScrollView(
         physics: AlwaysScrollableScrollPhysics(),
@@ -189,7 +189,6 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                               );
                             },
-
                             child: RichText(
                               text: TextSpan(
                                 text: 'Don\'t have an account?',

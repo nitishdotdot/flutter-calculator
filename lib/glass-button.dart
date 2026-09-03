@@ -21,16 +21,16 @@ class _GlassButtonState extends State<GlassButton> {
     final color = (widget.color != null)
         ? widget.color!.withAlpha(30)
         : Colors.white.withAlpha(30);
-    return SizedBox(
-      height: 80,
+    return SizedBox.expand(
       child: ElevatedButton(
         onPressed: widget.onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: color,
           shadowColor: Colors.black.withAlpha(30),
-          side: BorderSide(color: Colors.white.withAlpha(160)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
         ),
-
         child: widget.child,
       ),
     );

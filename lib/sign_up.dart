@@ -35,7 +35,10 @@ class _SignupState extends State<SignUp> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Sign Up'), backgroundColor: Colors.green),
+      appBar: AppBar(
+        title: Text('Sign Up'),
+        backgroundColor: const Color.fromARGB(255, 237, 172, 228),
+      ),
       body: Container(
         decoration: BoxDecoration(
           image: DecorationImage(

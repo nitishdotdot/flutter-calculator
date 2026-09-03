@@ -2,8 +2,8 @@ import 'package:calculator/glass-button.dart';
 import 'package:calculator/glass-card.dart';
 import 'package:flutter/material.dart';
 import 'main.dart';
-import 'package:math_expressions/math_expressions.dart';
 import 'package:calculator/auth.dart';
+import 'package:math_expressions/math_expressions.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key});
@@ -13,11 +13,14 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  String operation = '';
+  String operation = '0';
+  @override
   Widget build(BuildContext context) {
     final auth = Auth();
     final String? name = auth.name;
     final String? picUrl = auth.picUrl;
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 237, 172, 228),
       appBar: AppBar(
@@ -34,15 +37,18 @@ class _MyHomePageState extends State<MyHomePage> {
                 builder: (_) {
                   return Center(
                     child: GlassCard(
+                      color: Colors.blue,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text('Are You Sure?'),
-                          GlassCard(
-                            color: Colors.red,
-                            child: GestureDetector(
-                              onTap: () async {
+                          SizedBox(
+                            width: 90,
+                            height: 90,
+                            child: GlassButton(
+                              color: Colors.red,
+                              onPressed: () async {
                                 final x = Auth();
                                 await x.signOut();
                                 if (!context.mounted) {
@@ -55,7 +61,13 @@ class _MyHomePageState extends State<MyHomePage> {
                                   ),
                                 );
                               },
-                              child: Text('OK'),
+                              child: Text(
+                                'ya',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black,
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -86,6 +98,8 @@ class _MyHomePageState extends State<MyHomePage> {
         ),
       ),
       body: Container(
+        height: height,
+        width: width,
         decoration: BoxDecoration(
           image: DecorationImage(
             image: AssetImage('assets/images/background.png'),
@@ -97,388 +111,503 @@ class _MyHomePageState extends State<MyHomePage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  GlassCard(
+              Expanded(
+                flex: 2,
+                child: Align(
+                  alignment: AlignmentGeometry.center,
+                  child: GlassCard(
+                    radius: 70,
                     child: Column(
                       children: [
                         (picUrl == null)
-                            ? Image.asset('assets/images/guest.png')
-                            : Image.network(picUrl.toString()),
+                            ? CircleAvatar(
+                                radius: 20,
+                                backgroundImage: AssetImage(
+                                  'assets/images/guest.png',
+                                ),
+                              )
+                            : CircleAvatar(
+                                radius: 60,
+                                backgroundImage: NetworkImage(
+                                  picUrl.toString(),
+                                ),
+                              ),
+
                         (name != null) ? Text(name.toString()) : Text('Guest'),
                       ],
                     ),
                   ),
-                ],
+                ),
               ),
-
-              GlassCard(
-                color: Colors.green,
-                child: TextField(
-                  textAlign: TextAlign.left,
-                  readOnly: true,
-                  decoration: InputDecoration(
-                    labelStyle: TextStyle(
-                      fontSize: 60,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    contentPadding: EdgeInsets.all(20),
-                    labelText: operation,
-                    border: OutlineInputBorder(borderSide: BorderSide.none),
+              SizedBox(height: 10),
+              Expanded(
+                flex: 1,
+                child: GlassCard(
+                  clip: Clip.antiAlias,
+                  margin: EdgeInsets.zero,
+                  child: TextField(
+                    controller: TextEditingController(text: operation),
+                    textAlign: TextAlign.right,
+                    readOnly: true,
+                    style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
+                    decoration: InputDecoration(border: InputBorder.none),
                   ),
                 ),
               ),
               SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.green,
-                      onPressed: () {
-                        setState(() {
-                          operation += '1';
-                        });
-                      },
-                      child: Text(
-                        '1',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+              Expanded(
+                flex: 1,
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: SizedBox.expand(
+                          child: GlassButton(
+                            onPressed: () {
+                              setState(() {
+                                operation += '1';
+                                if (operation.startsWith('0')) {
+                                  operation = operation.substring(1);
+                                }
+                              });
+                            },
+                            child: Text(
+                              '1',
+                              style: TextStyle(
+                                fontSize: 60,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.green,
-                      onPressed: () {
-                        setState(() {
-                          operation += '2';
-                        });
-                      },
-                      child: Text(
-                        '2',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                    SizedBox(width: 10),
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.green,
+                          onPressed: () {
+                            setState(() {
+                              operation += '2';
+                              if (operation.startsWith('0')) {
+                                operation = operation.substring(1);
+                              }
+                            });
+                          },
+                          child: Text(
+                            '2',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.green,
-                      onPressed: () {
-                        setState(() {
-                          operation += '3';
-                        });
-                      },
-                      child: Text(
-                        '3',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                    SizedBox(width: 10),
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.green,
+                          onPressed: () {
+                            setState(() {
+                              operation += '3';
+                              if (operation.startsWith('0')) {
+                                operation = operation.substring(1);
+                              }
+                            });
+                          },
+                          child: Text(
+                            '3',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
+                    SizedBox(width: 10),
 
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.red,
-                      onPressed: () {
-                        setState(() {
-                          operation = '';
-                        });
-                      },
-                      child: Text(
-                        'C',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.red,
+                          onPressed: () {
+                            setState(() {
+                              operation = '0';
+                            });
+                          },
+                          child: Text(
+                            'C',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.green,
-                      onPressed: () {
-                        setState(() {
-                          operation += '4';
-                        });
-                      },
-                      child: Text(
-                        '4',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+              Expanded(
+                flex: 1,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.green,
+                          onPressed: () {
+                            setState(() {
+                              operation += '4';
+                              if (operation.startsWith('0')) {
+                                operation = operation.substring(1);
+                              }
+                            });
+                          },
+                          child: Text(
+                            '4',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.green,
-                      onPressed: () {
-                        setState(() {
-                          operation += '5';
-                        });
-                      },
-                      child: Text(
-                        '5',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                    SizedBox(width: 10),
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.green,
+                          onPressed: () {
+                            setState(() {
+                              operation += '5';
+                              if (operation.startsWith('0')) {
+                                operation = operation.substring(1);
+                              }
+                            });
+                          },
+                          child: Text(
+                            '5',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.green,
-                      onPressed: () {
-                        setState(() {
-                          operation += '6';
-                        });
-                      },
-                      child: Text(
-                        '6',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                    SizedBox(width: 10),
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.green,
+                          onPressed: () {
+                            setState(() {
+                              operation += '6';
+                              if (operation.startsWith('0')) {
+                                operation = operation.substring(1);
+                              }
+                            });
+                          },
+                          child: Text(
+                            '6',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.yellow,
-                      onPressed: () {
-                        setState(() {
-                          operation += '*';
-                        });
-                      },
-                      child: Text(
-                        'X',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                    SizedBox(width: 10),
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.yellow,
+                          onPressed: () {
+                            setState(() {
+                              operation += '*';
+                              if (operation.startsWith('0')) {
+                                operation = operation.substring(1);
+                              }
+                            });
+                          },
+                          child: Text(
+                            'X',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.green,
-                      onPressed: () {
-                        setState(() {
-                          operation += '7';
-                        });
-                      },
-                      child: Text(
-                        '7',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+              Expanded(
+                flex: 1,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.green,
+                          onPressed: () {
+                            setState(() {
+                              operation += '7';
+                              if (operation.startsWith('0')) {
+                                operation = operation.substring(1);
+                              }
+                            });
+                          },
+                          child: Text(
+                            '7',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.green,
-                      onPressed: () {
-                        setState(() {
-                          operation += '8';
-                        });
-                      },
-                      child: Text(
-                        '8',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                    SizedBox(width: 10),
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.green,
+                          onPressed: () {
+                            setState(() {
+                              operation += '8';
+                              if (operation.startsWith('0')) {
+                                operation = operation.substring(1);
+                              }
+                            });
+                          },
+                          child: Text(
+                            '8',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.green,
-                      onPressed: () {
-                        setState(() {
-                          operation += '9';
-                        });
-                      },
-                      child: Text(
-                        '9',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                    SizedBox(width: 10),
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.green,
+                          onPressed: () {
+                            setState(() {
+                              operation += '9';
+                              if (operation.startsWith('0')) {
+                                operation = operation.substring(1);
+                              }
+                            });
+                          },
+                          child: Text(
+                            '9',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.yellow,
-                      onPressed: () {
-                        setState(() {
-                          operation += '/';
-                        });
-                      },
-                      child: Text(
-                        '/',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                    SizedBox(width: 10),
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.yellow,
+                          onPressed: () {
+                            setState(() {
+                              operation += '/';
+                              if (operation.startsWith('0')) {
+                                operation = operation.substring(1);
+                              }
+                            });
+                          },
+                          child: Text(
+                            '/',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(height: 10),
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.yellow,
-                      onPressed: () {
-                        setState(() {
-                          operation += '+';
-                        });
-                      },
-                      child: Text(
-                        '+',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+              Expanded(
+                flex: 1,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(height: 10),
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.yellow,
+                          onPressed: () {
+                            setState(() {
+                              operation += '+';
+                              if (operation.startsWith('0')) {
+                                operation = operation.substring(1);
+                              }
+                            });
+                          },
+                          child: Text(
+                            '+',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  SizedBox(height: 10),
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.green,
-                      onPressed: () {
-                        setState(() {
-                          operation += '0';
-                        });
-                      },
-                      child: Text(
-                        '0',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                    SizedBox(width: 10),
+                    SizedBox(height: 10),
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.green,
+                          onPressed: () {
+                            setState(() {
+                              operation += '0';
+                              if (operation.startsWith('0')) {
+                                operation = operation.substring(1);
+                              }
+                            });
+                          },
+                          child: Text(
+                            '0',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  SizedBox(height: 10),
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.yellow,
-                      onPressed: () {
-                        setState(() {
-                          operation += '-';
-                        });
-                      },
-                      child: Text(
-                        '-',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                    SizedBox(width: 10),
+                    SizedBox(height: 10),
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.yellow,
+                          onPressed: () {
+                            setState(() {
+                              operation += '-';
+                              if (operation.startsWith('0')) {
+                                operation = operation.substring(1);
+                              }
+                            });
+                          },
+                          child: Text(
+                            '-',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  SizedBox(height: 10),
-                  Expanded(
-                    flex: 1,
-                    child: GlassButton(
-                      color: Colors.yellow,
-                      onPressed: () {
-                        setState(() {
-                          ShuntingYardParser p = ShuntingYardParser();
-                          Expression exp = p.parse(operation);
-                          ContextModel cm = ContextModel();
-                          double eval = exp.evaluate(EvaluationType.REAL, cm);
-                          int eval1 = eval.toInt();
-                          operation = eval1.toString();
-                        });
-                      },
-                      child: Text(
-                        '=',
-                        style: TextStyle(
-                          fontSize: 60,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                    SizedBox(width: 10),
+                    SizedBox(height: 10),
+                    Expanded(
+                      flex: 1,
+                      child: GlassCard(
+                        padding: EdgeInsets.all(0),
+                        child: GlassButton(
+                          color: Colors.yellow,
+                          onPressed: () {
+                            setState(() {
+                              ExpressionParser p = GrammarParser();
+                              Expression exp = p.parse(operation);
+                              ContextModel cm = ContextModel();
+                              RealEvaluator eval = RealEvaluator(cm);
+                              operation = eval.evaluate(exp).toString();
+                            });
+                          },
+                          child: Text(
+                            '=',
+                            style: TextStyle(
+                              fontSize: 60,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              Expanded(flex: 1, child: Row(children: [SizedBox()])),
             ],
           ),
         ),
